@@ -1,0 +1,12 @@
+[
+    {
+        "id": 1,
+        "idUser": 1,
+        "url": "https://cctv.d3xlabs.com.ng/camera2",
+        "name": "Main room - Hikvision",
+        "location": "Main room",
+        "status": "online",
+        "url_rtsp": "rtsp://cctv.d3xlabs.com.ng:8554/camera2"
+    }
+
+]

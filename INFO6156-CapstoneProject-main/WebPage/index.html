@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Heimdall SIP Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .logout-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <img src="icons/icon-logo.png" alt="Merlewood Logo">
+        </div>
+        <div class="user-info">
+            <h3>User Information</h3>
+            <p id="userName">Name: Loading...</p>
+            <p id="userRole">Role: Loading...</p>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
+        <div class="records">
+            <h3>Records</h3>
+            <ul class="records-list">
+                <!-- Records will be added here -->
+            </ul>
+        </div>
+        <div class="queries">
+            <h3>Queries</h3>
+            <ul class="queries-list">
+                <!-- Queries will be added here -->
+            </ul>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <div class="header-icon" onclick="addCamera()" style="margin-right: 10px;">➕ Add Camera</div>
+            <div class="header-icon" onclick="togglePanel()">⚙️</div>
+        </div>
+
+        <div class="grid" id="cameraGrid">
+            <!-- Cards generadas por JS -->
+        </div>
+    </div>
+
+    <div class="sidepanel" id="sidePanel">
+        <div class="toggle-btn" onclick="togglePanel()">⚙️</div>
+        <div class="panel-content">
+            <div class="close-btn" onclick="closePanel()">✖</div>
+            <h2 id="panelTitle">IpCamAI</h2>
+            <div class="config-section">
+                <h3>Configuration</h3>
+                <div class="config-item">
+                    <label><input type="checkbox"> Enable Motion Detection</label>
+                </div>
+                <div class="config-item">
+                    <label><input type="checkbox"> Enable Night Vision</label>
+                </div>
+                <div class="config-item">
+                    <label><input type="checkbox"> Enable Audio Recording</label>
+                </div>
+                <div class="config-item">
+                    <label><input type="checkbox"> Enable Privacy Masking</label>
+                </div>
+                <div class="config-item">
+                    <label>Sensitivity:
+                        <select>
+                            <option>Low</option>
+                            <option selected>Medium</option>
+                            <option>High</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="config-item">
+                    <label>Camera Name: <input type="text" value="IpCamAI"></label>
+                </div>
+                <div class="config-item">
+                    <label>Resolution:
+                        <select>
+                            <option>1080p</option>
+                            <option selected>720p</option>
+                            <option>480p</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="config-item">
+                    <label>Frame Rate:
+                        <select>
+                            <option>30 FPS</option>
+                            <option selected>15 FPS</option>
+                            <option>5 FPS</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="config-item">
+                    <label>Recording Mode:
+                        <select>
+                            <option>Continuous</option>
+                            <option>Motion Only</option>
+                            <option>Scheduled</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="config-item">
+                    <label>IR Cut Filter:
+                        <select>
+                            <option>Auto</option>
+                            <option>Day</option>
+                            <option>Night</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-input-container">
+        <div class="chat-input-box">
+            <textarea placeholder="Type your message here..." rows="1"></textarea>
+            <button class="send-button">
+                <svg viewBox="0 0 24 24" width="24" height="24">
+                    <path fill="currentColor" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="chat-footer">
+            <small>Press Enter to send, Shift+Enter for new line</small>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="script.js"></script>
+    <style>
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #2c3e50;
+            padding: 25px;
+            border-radius: 5px;
+            width: 450px;
+            max-width: 90%;
+            color: #ecf0f1;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            color: #ecf0f1;
+            border-bottom: 1px solid #34495e;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #bdc3c7;
+            font-weight: normal;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            background: #34495e;
+            border: 1px solid #2c3e50;
+            border-radius: 3px;
+            color: #ecf0f1;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .form-actions button {
+            padding: 10px 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .cancel-btn {
+            background: #34495e;
+            color: #ecf0f1;
+            border: 1px solid #2c3e50;
+        }
+
+        .cancel-btn:hover {
+            background: #3d566e;
+        }
+
+        .create-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+        }
+
+        .create-btn:hover {
+            background: #2980b9;
+        }
+    </style>
+
+    <div id="cameraModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Add New Camera</h2>
+            <form id="cameraForm">
+                <div class="form-group">
+                    <label for="cameraName">Camera Name</label>
+                    <input type="text" id="cameraName" required>
+                </div>
+                <div class="form-group">
+                    <label for="cameraUrl">Camera URL/IP</label>
+                    <input type="text" id="cameraUrl" required>
+                </div>
+                <div class="form-group">
+                    <label for="cameraLocation">Camera Location</label>
+                    <input type="text" id="cameraLocation" required>
+                </div>
+                <div class="form-group">
+                    <label for="cameraRtspUrl">Camera URL-RTSP</label>
+                    <input type="text" id="cameraRtspUrl" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="create-btn">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="logoutModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Confirm Logout</h2>
+            <p>Are you sure you want to logout?</p>
+            <div class="form-actions">
+                <button type="button" class="cancel-btn" onclick="closeLogoutModal()">Cancel</button>
+                <button type="button" class="create-btn" onclick="confirmLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteCameraModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Delete Camera</h2>
+            <p>Are you sure you want to delete this camera?</p>
+            <div class="form-actions">
+                <button type="button" class="cancel-btn" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="create-btn" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function addCamera() {
+            document.getElementById('cameraModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('cameraModal').style.display = 'none';
+        }
+
+        function showLogoutModal() {
+            document.getElementById('logoutModal').style.display = 'flex';
+        }
+
+        function closeLogoutModal() {
+            document.getElementById('logoutModal').style.display = 'none';
+        }
+
+        function confirmLogout() {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userData');
+            window.location.href = 'login.html';
+        }
+
+        document.getElementById('cameraForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const name = document.getElementById('cameraName').value;
+            const url = document.getElementById('cameraUrl').value;
+            const location = document.getElementById('cameraLocation').value;
+            const rtspUrl = document.getElementById('cameraRtspUrl').value;
+
+
+            const userData = JSON.parse(localStorage.getItem('userData'));
+            const authToken = localStorage.getItem('authToken');
+
+            fetch('http://10.0.0.120:8000/api/cameras/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Token ${authToken}`
+                },
+                body: JSON.stringify({
+                    iduser: userData.id,
+                    url: url,
+                    name: name,
+                    location: location,
+                    urlrtsp: rtspUrl,
+                    sourcetype: 1
+                })
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to create camera');
+                    }
+                    return response.json();
+                })
+                .then(newCamera => {
+                    console.log('Camera created:', newCamera);
+                    closeModal();
+                    this.reset();
+
+                    // Update localStorage with new camera
+                    const userCameras = JSON.parse(localStorage.getItem('userCameras')) || [];
+                    userCameras.push(newCamera);
+                    localStorage.setItem('userCameras', JSON.stringify(userCameras));
+
+                    // Refresh camera grid without page reload
+                    const event = new Event('camerasUpdated');
+                    window.dispatchEvent(event);
+                })
+                .catch(error => {
+                    console.error('Error creating camera:', error);
+                    alert('Error creating camera: ' + error.message);
+                });
+        });
+
+        // Load user data on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            const userData = JSON.parse(localStorage.getItem('userData'));
+            console.log('User Data----->:', userData);
+            if (userData) {
+                document.getElementById('userName').textContent = `Name: ${userData.username}`;
+                document.getElementById('userRole').textContent = `Role: User`;
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', showLogoutModal);
+    </script>
+</body>
+
+</html>

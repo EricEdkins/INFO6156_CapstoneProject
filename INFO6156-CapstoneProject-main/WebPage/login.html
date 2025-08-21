@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Heimdall SIP - Login</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            background-color: #121212;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            background-color: #1e1e1e;
+            padding: 40px;
+            border-radius: 8px;
+            width: 400px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid #333;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo img {
+            width: 150px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background-color: #2d2d2d;
+            border: 1px solid #333;
+            border-radius: 4px;
+            color: white;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #555;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #0069d9;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #777;
+            font-size: 14px;
+        }
+
+        .error-message {
+            color: #ff4444;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div id="errorMessage" class="error-message"></div>
+        <div class="logo">
+            <img src="icons/icon-logo.png" alt="IpCamAI Logo">
+        </div>
+        <h1>Heimdall SIP Dashboard</h1>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required>
+            </div>
+            <button type="submit">Login</button>
+        </form>
+
+        <div class="footer">
+            Secure IP Camera Management System
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorElement = document.getElementById('errorMessage');
+
+            try {
+                const response = await fetch('http://10.0.0.120:8000/api/login/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: "nuevo_usuario_2",
+                        password: "una-contraseña-segura-123"
+                    })
+                });
+                console.log('Response status:', response);
+                if (response.ok) {
+                    // Save token and get user info
+                    const { token } = await response.json();
+                    localStorage.setItem('authToken', token);
+
+                    // Get user info
+                    const userResponse = await fetch('http://10.0.0.120:8000/api/me/', {
+                        headers: {
+                            'Authorization': `Token ${token}`
+                        }
+                    });
+                    const userData = await userResponse.json();
+                    localStorage.setItem('userData', JSON.stringify(userData));
+
+                    // Get cameras for user using their ID
+                    const camerasResponse = await fetch(`http://10.0.0.120:8000/api/cameras/?iduser=${userData.id}`, {
+                        headers: {
+                            'Authorization': `Token ${token}`
+                        }
+                    });
+
+                    if (camerasResponse.ok) {
+                        const camerasData = await camerasResponse.json();
+                        localStorage.setItem('userCameras', JSON.stringify(camerasData));
+                        console.log('Cameras loaded:', camerasData);
+                    } else {
+                        console.error('Failed to load cameras');
+                    }
+
+                    window.location.href = 'index.html';
+                } else {
+                    const error = await response.json();
+                    errorElement.textContent = error.detail || 'Invalid credentials';
+                    errorElement.style.display = 'block';
+                }
+            } catch (err) {
+                errorElement.textContent = 'Connection error. Please try again.';
+                errorElement.style.display = 'block';
+                console.error('Login error:', err);
+            }
+        });
+    </script>
+</body>
+
+</html>

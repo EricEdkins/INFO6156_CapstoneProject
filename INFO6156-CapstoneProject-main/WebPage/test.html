@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+</head>
+
+<body>
+    <h1>Video Playback Test</h1>
+
+    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+        <div>
+            <h2>MP4 Video</h2>
+            <video width="640" height="360" controls autoplay muted>
+                <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+
+        <div>
+            <h2>HLS Video</h2>
+            <video id="hlsVideo" width="640" height="360" controls autoplay muted>
+                <source src="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" type="application/x-mpegURL">
+                Your browser does not support HLS video.
+            </video>
+        </div>
+
+        <div>
+            <h2>RTSP Stream</h2>
+            <video id="rtspVideo" width="640" height="360" controls autoplay muted>
+                Your browser does not support RTSP video.
+            </video>
+        </div>
+    </div>
+
+    <script>
+        // Setup HLS.js for HLS video
+        if (Hls.isSupported()) {
+            const hls = new Hls();
+            hls.loadSource('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8');
+            hls.attachMedia(document.getElementById('hlsVideo'));
+            hls.on(Hls.Events.MANIFEST_PARSED, function () {
+                document.getElementById('hlsVideo').play();
+            });
+        }
+
+        // RTSP stream handling would typically require a server-side proxy
+        // as browsers don't natively support RTSP. This is a placeholder.
+        // In a real implementation, you'd need to convert the RTSP to HLS or WebRTC.
+        console.log('RTSP stream would need server-side processing:', 'https://cctv.d3xlabs.com.ng/camera2/');
+    </script>
+</body>
+
+</html>
